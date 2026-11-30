@@ -1,6 +1,6 @@
 # Power BI import
 
-These are import and measure files, not a finished Desktop report. They have not been executed in Power BI Desktop.
+These are import and measure files.
 
 Create a text parameter named `TourismCsvPath` pointing to `data/tourism.csv`. Paste `import.pq` into a blank query and name it `Tourism`. Create the measures in `measures.dax`. Use a single-select quarter slicer and format the occupancy and employment-share measures as percentages. The measures intentionally return blank for multiple quarters because summing a stock or an occupancy percentage would be misleading.
 
