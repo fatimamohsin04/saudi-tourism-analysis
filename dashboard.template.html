@@ -1,0 +1,174 @@
+<!doctype html>
+<html lang="en">
+  <meta charset="utf-8" /><meta
+    name="viewport"
+    content="width=device-width,initial-scale=1"
+  /><title>Saudi tourism establishments</title>
+  <style>
+    body {
+      font:
+        16px/1.55 'Segoe UI',
+        sans-serif;
+      color: #202e40;
+      background: #f1f5fa;
+      margin: 0;
+    }
+    main {
+      max-width: 1050px;
+      margin: auto;
+      padding: 36px 24px;
+    }
+    h1 {
+      font-size: 34px;
+      letter-spacing: -1px;
+      margin: 0;
+    }
+    p {
+      max-width: 760px;
+    }
+    select {
+      padding: 10px;
+      font: inherit;
+      border: 1px solid #738399;
+      border-radius: 4px;
+      background: white;
+    }
+    select:focus-visible {
+      outline: 3px solid #215cc2;
+      outline-offset: 3px;
+    }
+    .chart {
+      padding: 24px;
+      background: white;
+      border: 1px solid #cbd5e1;
+      margin: 24px 0;
+    }
+    .bar {
+      display: grid;
+      grid-template-columns: 90px 1fr 110px;
+      gap: 16px;
+      align-items: center;
+      margin: 14px 0;
+    }
+    .track {
+      background: #e4ebf5;
+      height: 24px;
+    }
+    .fill {
+      height: 100%;
+      background: #285a98;
+    }
+    .number {
+      text-align: right;
+      font-variant-numeric: tabular-nums;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      background: white;
+    }
+    th,
+    td {
+      padding: 12px;
+      text-align: right;
+      border-bottom: 1px solid #d8e0eb;
+    }
+    th:first-child,
+    td:first-child {
+      text-align: left;
+    }
+    th {
+      background: #233b5e;
+      color: white;
+    }
+    .scroll {
+      overflow-x: auto;
+    }
+    .source {
+      font-size: 14px;
+    }
+    a {
+      color: #214f87;
+    }
+    @media (max-width: 600px) {
+      main {
+        padding: 20px 14px;
+      }
+      .bar {
+        grid-template-columns: 70px 1fr 85px;
+        gap: 8px;
+      }
+      h1 {
+        font-size: 28px;
+      }
+    }
+  </style>
+  <main>
+    <h1>Saudi tourism establishments</h1>
+    <p>
+      National quarterly observations, Q1 2024 to Q1 2025. Select a measure to inspect
+      its trend. These historical aggregates do not describe graduate vacancies.
+    </p>
+    <label for="measure">Measure </label
+    ><select id="measure"></select>
+    <p id="summary" aria-live="polite"></p>
+    <section class="chart" aria-label="Bar chart"><div id="chart"></div></section>
+    <div class="scroll">
+      <table>
+        <caption>
+          Values used in the chart
+        </caption>
+        <thead>
+          <tr>
+            <th scope="col">Period</th>
+            <th scope="col" id="unit">Value</th>
+          </tr>
+        </thead>
+        <tbody id="rows"></tbody>
+      </table>
+    </div>
+    <p class="source">
+      Source:
+      <a
+        href="https://www.stats.gov.sa/documents/d/guest/tourism-establishments-statistics-q1-of-2025-en-pdf"
+        >GASTAT Q1 2025 publication</a
+      >. Employee counts are quarterly stocks. Occupancy uses a 0-100% chart scale.
+    </p>
+  </main>
+  <script>
+    const payload = __DATA__;
+    const options = [
+      ['hotel_occupancy_pct', 'Hotel occupancy (%)'],
+      ['apartment_occupancy_pct', 'Apartment occupancy (%)'],
+      ['total_employees', 'Total employees'],
+      ['saudi_employees', 'Saudi employees'],
+      ['non_saudi_employees', 'Non-Saudi employees'],
+    ];
+    const select = document.querySelector('#measure');
+    select.innerHTML = options
+      .map(([key, label]) => `<option value="${key}">${label}</option>`)
+      .join('');
+    function draw() {
+      const key = select.value,
+        label = options.find((x) => x[0] === key)[1],
+        max = key.endsWith('_pct') ? 100 : Math.max(...payload.map((r) => r[key]));
+      document.querySelector('#unit').textContent = label;
+      document.querySelector('#summary').textContent =
+        `${label}: ${payload[0][key].toLocaleString()} in ${payload[0].quarter} and ${payload.at(-1)[key].toLocaleString()} in ${payload.at(-1).quarter}.`;
+      document.querySelector('#chart').innerHTML = payload
+        .map(
+          (r) =>
+            `<div class="bar"><span>${r.quarter}</span><div class="track"><div class="fill" style="width:${(r[key] / max) * 100}%"></div></div><span class="number">${r[key].toLocaleString()}</span></div>`
+        )
+        .join('');
+      document.querySelector('#rows').innerHTML = payload
+        .map(
+          (r) =>
+            `<tr><th scope="row">${r.quarter}</th><td>${r[key].toLocaleString()}</td></tr>`
+        )
+        .join('');
+    }
+    select.addEventListener('change', draw);
+    draw();
+  </script>
+</html>

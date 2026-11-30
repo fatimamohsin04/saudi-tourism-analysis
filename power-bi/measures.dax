@@ -1,0 +1,3 @@
+Employees (selected quarter) = IF(HASONEVALUE(Tourism[quarter]), MAX(Tourism[total_employees]), BLANK())
+Hotel occupancy (selected quarter) = IF(HASONEVALUE(Tourism[quarter]), MAX(Tourism[hotel_occupancy_pct]) / 100, BLANK())
+Saudi employment share = IF(HASONEVALUE(Tourism[quarter]), DIVIDE(MAX(Tourism[saudi_employees]), MAX(Tourism[total_employees])), BLANK())
